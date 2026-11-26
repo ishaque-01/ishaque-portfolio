@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <!-- Background using the deep slate dark mode color -->
+  <rect width="100%" height="100%" fill="#070d18" />
+
+  <!-- Clean Typographic MI Intersect -->
+  <g transform="translate(200, 200)" text-anchor="middle" dominant-baseline="central">
+    
+    <!-- Letter M (Using Primary Electric Blue) -->
+    <text x="-45" y="0" 
+          font-family="'Lato', system-ui, sans-serif" 
+          font-size="140" 
+          font-weight="900" 
+          letter-spacing="-5"
+          fill="#2563eb">M</text>
+
+    <!-- Letter I (Using Cyan Accent Highlight) -->
+    <text x="55" y="0" 
+          font-family="'Lato', system-ui, sans-serif" 
+          font-size="140" 
+          font-weight="900" 
+          fill="#38bdf8">I</text>
+          
+  </g>
+</svg>
