@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Send data to your Go backend
-        fetch('http://localhost:8080/send-message', {
+        fetch('https://ishaque-portfolio-backend.ethiodeploy.app/send-message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
