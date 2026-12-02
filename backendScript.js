@@ -30,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
         e.preventDefault(); // Prevent default page refresh/submission
 
-        // Honeypot check (spam filter)
         if (honeypotInput && honeypotInput.value !== '') {
             console.warn('Bot submission detected.');
             return;
