@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({
-                    access_key: 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE',
+                    access_key: 'e690637b-bc1b-4dac-8f4f-f133a6c1af42',
                     subject: `Portfolio Message from ${nameVal}`,
                     name: nameVal,
                     email: emailVal,
