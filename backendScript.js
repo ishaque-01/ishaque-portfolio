@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        // Honeypot spam trap
+        // Honeypot spam protection
         if (honeypotInput && honeypotInput.value !== '') {
             console.warn('Bot submission detected.');
             return;
@@ -67,17 +67,19 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Lock UI during network request
         if (submitBtn) submitBtn.disabled = true;
         formStatus.textContent = 'Sending message...';
 
         try {
-            const response = await fetch('https://ishaque-portfolio-backend.ethiodeploy.app/send-message', {
+            const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
                 body: JSON.stringify({
+                    access_key: 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE',
+                    subject: `Portfolio Message from ${nameVal}`,
                     name: nameVal,
                     email: emailVal,
                     message: messageVal,
@@ -86,14 +88,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
 
-            if (!response.ok || !data.ok) {
-                throw new Error(data.error || 'Server returned an error');
+            if (response.ok && data.success) {
+                formStatus.textContent = 'Thank you! Your message has been sent.';
+                form.reset();
+            } else {
+                throw new Error(data.message || 'Submission failed');
             }
-
-            formStatus.textContent = 'Thank you! Your message has been sent.';
-            form.reset();
         } catch (error) {
-            console.error('Submission error:', error);
+            console.error('Error:', error);
             formStatus.textContent = 'Failed to send message. Please try again later.';
         } finally {
             if (submitBtn) submitBtn.disabled = false;
