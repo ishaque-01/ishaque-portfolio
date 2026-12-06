@@ -4,15 +4,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const emailInput = document.getElementById('cf-email');
     const messageInput = document.getElementById('cf-message');
     const honeypotInput = form.querySelector('input[name="website"]');
+    const submitBtn = form.querySelector('button[type="submit"]');
 
-    // Error message elements
     const errName = document.getElementById('err-name');
     const errEmail = document.getElementById('err-email');
     const errMessage = document.getElementById('err-message');
     const formStatus = document.getElementById('form-status');
 
-    // Helper function to show/hide field errors
     const showError = (errorElement, message) => {
+        if (!errorElement) return;
         if (message) {
             errorElement.textContent = message;
             errorElement.removeAttribute('hidden');
@@ -22,36 +22,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Helper function for simple email validation
-    const isValidEmail = (email) => {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    };
+    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-    form.addEventListener('submit', (e) => {
-        e.preventDefault(); // Prevent default page refresh/submission
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
+        // Honeypot spam trap
         if (honeypotInput && honeypotInput.value !== '') {
             console.warn('Bot submission detected.');
             return;
         }
 
-        // Reset previous status and errors
+        // Reset errors
         formStatus.textContent = '';
         showError(errName, '');
         showError(errEmail, '');
         showError(errMessage, '');
 
         let isValid = true;
-
-        // Validate Name
         const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const messageVal = messageInput.value.trim();
+
         if (!nameVal) {
             showError(errName, 'Please enter your name.');
             isValid = false;
         }
 
-        // Validate Email
-        const emailVal = emailInput.value.trim();
         if (!emailVal) {
             showError(errEmail, 'Please enter your email address.');
             isValid = false;
@@ -60,52 +57,46 @@ document.addEventListener('DOMContentLoaded', () => {
             isValid = false;
         }
 
-        // Validate Message
-        const messageVal = messageInput.value.trim();
         if (!messageVal) {
             showError(errMessage, 'Please enter your message.');
             isValid = false;
         }
 
-        // If validation fails, stop execution
         if (!isValid) {
             formStatus.textContent = 'Please fix the errors above before submitting.';
             return;
         }
 
-        // All fields are valid -> Print values to console
-        const formData = {
-            name: nameVal,
-            email: emailVal,
-            message: messageVal
-        };
+        // Lock UI during network request
+        if (submitBtn) submitBtn.disabled = true;
+        formStatus.textContent = 'Sending message...';
 
-        // Send data to your Go backend
-        fetch('https://ishaque-portfolio-backend.ethiodeploy.app/send-message', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData),
-        })
-            .then(async (response) => {
-                if (!response.ok) {
-                    throw new Error('Server returned an error');
-                }
-                return response.json();
-            })
-            .then((data) => {
-                console.log('Success from Go server:', data);
-                formStatus.textContent = 'Thank you! Your message has been sent.';
-                form.reset();
-            })
-            .catch((error) => {
-                console.error('Error:', error);
-                formStatus.textContent = 'Failed to send message. Please try again later.';
+        try {
+            const response = await fetch('https://ishaque-portfolio-backend.ethiodeploy.app/send-message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: nameVal,
+                    email: emailVal,
+                    message: messageVal,
+                }),
             });
 
-        // Provide user feedback and reset form
-        formStatus.textContent = 'Thank you! Your message has been sent.';
-        form.reset();
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || 'Server returned an error');
+            }
+
+            formStatus.textContent = 'Thank you! Your message has been sent.';
+            form.reset();
+        } catch (error) {
+            console.error('Submission error:', error);
+            formStatus.textContent = 'Failed to send message. Please try again later.';
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 });
